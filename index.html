@@ -154,6 +154,7 @@
   /* 屋主卡：跟著同一個人走 */
   .her-card { display: flex; gap: 14px; align-items: center; margin-top: 16px; padding: 12px 14px 12px 16px; border-radius: 16px; background: rgba(var(--warm-rgb),.09); border: 1px solid rgba(var(--warm-rgb),.35); font-size: 14px; color: #fff; }
   .her-card .lamp { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--warm); box-shadow: 0 0 18px 4px rgba(var(--glow-rgb),.8); outline: 2px solid #fff; outline-offset: 2px; }
+  .her-card .lamp { transition: background-color .6s ease, box-shadow .6s ease; }
   .her-card.off .lamp { background: var(--lost); box-shadow: none; outline-color: rgba(255,255,255,.4); }
   .her-card b { display: block; font-size: 12px; color: var(--warm); font-weight: 700; }
   .hook .her-card { margin-top: clamp(10px, 6svh - 30px, 26px); max-width: 560px; padding: 8px 12px 8px 14px; font-size: 13px; }
@@ -425,7 +426,7 @@
         <span class="tagline">每一盞燈，是一個想找你的人</span>
         <h1><span class="l">120 個人來問，</span><span class="l">12 個成交。</span><span class="big">108</span><span class="q">個人去哪了？</span></h1>
         <p class="sub">他們都曾經想找你。燈卻一盞一盞熄掉，沒有人知道為什麼。</p>
-        <div class="her-card"><i class="lamp"></i><div><b><span data-t="heroWho">其中一盞，是她</span><small>試算示意</small></b><span data-t="heroLine">35 年的老公寓，30 坪，想把家重新整理。</span></div></div>
+        <div class="her-card" id="hero-card"><i class="lamp"></i><div><b><span data-t="heroWho">熄掉的其中一盞，是她</span><small>試算示意</small></b><span data-t="heroLine">35 年的老公寓，30 坪，想把家重新整理。</span></div></div>
       </div>
       <div class="field-dots" id="dots-hook" aria-hidden="true"></div>
     </div>
@@ -751,12 +752,15 @@ function paintStage(dots, stage) {
 /* ── 第 1 段：載入後 108 個點熄掉。文字上的數字從頭到尾不變。 ── */
 const hookDots = buildDots(document.getElementById('dots-hook'), TOTAL);
 hookDots[HER].classList.add('her');
+const heroCard = document.getElementById('hero-card');
 if (reduceMotion) {
   paintStage(hookDots, 4);
+  heroCard.classList.add('off');
 } else {
-  const losers = seededOrder(TOTAL).filter((i) => LOST_AT[i] !== 5);
+  // 主角排在最後一個熄，卡片上的燈跟她的點同時熄，兩邊才對得上。
+  const losers = seededOrder(TOTAL).filter((i) => LOST_AT[i] !== 5 && i !== HER);
   losers.forEach((i, k) => setTimeout(() => hookDots[i].classList.add('lost'), 600 + k * 14));
-  setTimeout(() => paintStage(hookDots, 4), 600 + losers.length * 14 + 150);
+  setTimeout(() => { paintStage(hookDots, 4); heroCard.classList.add('off'); }, 600 + losers.length * 14 + 700);
 }
 
 /* ── 第 2 段：隨捲動分批熄掉 ── */
@@ -771,11 +775,12 @@ let currentStage = -1;
 
 /**
  * 依捲動位置算出現在走到第幾站。
- * 手機：卡片頂端捲過固定列下方四分之一屏就算到站。電腦：捲過畫面六成高就算到站。
+ * 下一站的標題到了畫面上方才算到站，上一站的最後一小段還在讀的時候不會先跳。
+ * 手機：站的頂端到固定列下方 60px 以內。電腦：到畫面上方三成以內。
  * @returns {number} 0 到 4
  */
 function stageFromScroll() {
-  const line = desktop.matches ? innerHeight * 0.6 : tracker.getBoundingClientRect().bottom + innerHeight * 0.25;
+  const line = desktop.matches ? innerHeight * 0.3 : tracker.getBoundingClientRect().bottom + 60;
   let stage = 0;
   for (const s of stops) {
     if (s.getBoundingClientRect().top < line) stage = Number(s.dataset.stage);
@@ -947,7 +952,7 @@ renderResult();
 const THEMES = {
   reno: {
     t: {
-      heroWho: '其中一盞，是她', heroLine: '35 年的老公寓，30 坪，想把家重新整理。', cue: '往下滑，看她和其他人去了哪裡',
+      heroWho: '熄掉的其中一盞，是她', heroLine: '35 年的老公寓，30 坪，想把家重新整理。', cue: '往下滑，看她和其他人去了哪裡',
       l1: '想了解一下價格', l2: '請問有服務到我們這區嗎', l4: '老屋想整個翻新',
       her1b: '她還在', her1: '她是認真的。她傳了老公寓的照片，問你能不能做。',
       v2: '「是不是我報太貴了？」', chatCap: '你和她的對話',
@@ -967,7 +972,7 @@ const THEMES = {
   },
   clinic: {
     t: {
-      heroWho: '其中一盞，是她', heroLine: '右下缺了一顆牙兩年，終於想來問植牙。', cue: '往下滑，看她和其他人去了哪裡',
+      heroWho: '熄掉的其中一盞，是她', heroLine: '右下缺了一顆牙兩年，終於想來問植牙。', cue: '往下滑，看她和其他人去了哪裡',
       l1: '最便宜的方案是多少', l2: '請問高雄有分院嗎', l4: '缺牙兩年，想了解植牙',
       her1b: '她還在', her1: '她是認真的。她說了缺牙的位置，問要先做什麼檢查。',
       v2: '「是不是我們報太貴了？」', chatCap: '診所和她的對話',
@@ -987,7 +992,7 @@ const THEMES = {
   },
   gym: {
     t: {
-      heroWho: '其中一盞，是他', heroLine: '35 歲，健檢好幾個紅字，想開始練身體。', cue: '往下滑，看他和其他人去了哪裡',
+      heroWho: '熄掉的其中一盞，是他', heroLine: '35 歲，健檢好幾個紅字，想開始練身體。', cue: '往下滑，看他和其他人去了哪裡',
       l1: '有沒有免費體驗', l2: '請問台中有分館嗎', l4: '健檢紅字，想找教練帶',
       her1b: '他還在', her1: '他是認真的。他傳了健檢報告，問該從哪裡開始。',
       v2: '「是不是嫌我們太貴？」', chatCap: '教練和他的對話',
