@@ -43,11 +43,13 @@
   /* 夠高的螢幕才強制停在段落開頭；太矮時改成靠近才吸附，避免比畫面高的段落下半段讀不到 */
   @media (min-height: 700px) { html { scroll-snap-type: y mandatory; } }
   /* 一段一段停：放開手指後停在最近一段的開頭。比一屏長的段落，段內仍可自由捲。 */
-  .hook, .pane, .funnel, .turn, .twist, .yours, .cases, .why, .cta { scroll-snap-align: start; }
+  .hook, .pane, .funnel, .turn, .tape, .yours, .cases, .why, .cta { scroll-snap-align: start; }
   /* 手機上四站那一區有固定的計數列，吸附時讓出它的高度 */
-  .pane, .funnel, .turn, .twist { scroll-margin-top: var(--tracker-h, 112px); }
+  .pane { scroll-margin-top: var(--tracker-h, 112px); }
+  /* 固定列只跟著四站；之後的段落直接貼齊畫面上緣。跑馬字帶是廣告對照那一段的開場，停在它上面，留一點空間給斜角 */
+  .tape { scroll-margin-top: 34px; }
   /* 轉折和廣告對照比矮螢幕長，中間多一個停點 */
-  .turn .shot, .twist .punch { scroll-snap-align: start; scroll-margin-top: calc(var(--tracker-h, 112px) + 18px); }
+  .turn .shot, .twist .punch { scroll-snap-align: start; scroll-margin-top: 22px; }
   body {
     margin: 0; background: var(--bg); color: var(--fg);
     font-family: "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -158,7 +160,7 @@
   .hook .her-card .lamp { width: 22px; height: 22px; }
   .hook .her-card b small { font-weight: 400; color: var(--mute); margin-left: 6px; }
   /* 轉折：他們不是不想要 */
-  .turn { padding: 10px 22px 70px; }
+  .turn { padding: 44px 22px 70px; }
   .turn h2 { font-family: "Noto Serif TC", serif; font-weight: 700; font-size: 30px; line-height: 1.45; color: var(--cream); }
   .turn h2 em { font-style: normal; color: var(--warm); }
   .turn p { margin-top: 16px; color: var(--sub); font-size: 16px; }
@@ -367,7 +369,7 @@
     .tracker .lbl { font-size: 18px; margin-left: 12px; }
     .tracker .dots { grid-template-columns: repeat(12, 1fr); gap: 8px; }
     .stations span { width: 44px; height: 6px; }
-    .pane, .funnel, .turn, .twist { scroll-margin-top: 0; }
+    .pane { scroll-margin-top: 0; }
     .turn .shot, .twist .punch { scroll-snap-align: none; }
     .stop { overflow: visible; }
     .pane { padding: 0 0 14svh; scroll-margin-top: 14svh; }
