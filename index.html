@@ -39,7 +39,15 @@
     --hero-p: url(img/gym/hero-portrait.jpg); --hero-l: url(img/gym/hero-landscape.jpg);
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; scroll-snap-type: y proximity; }
+  /* 夠高的螢幕才強制停在段落開頭；太矮時改成靠近才吸附，避免比畫面高的段落下半段讀不到 */
+  @media (min-height: 700px) { html { scroll-snap-type: y mandatory; } }
+  /* 一段一段停：放開手指後停在最近一段的開頭。比一屏長的段落，段內仍可自由捲。 */
+  .hook, .pane, .funnel, .turn, .twist, .yours, .cases, .why, .cta { scroll-snap-align: start; }
+  /* 手機上四站那一區有固定的計數列，吸附時讓出它的高度 */
+  .pane, .funnel, .turn, .twist { scroll-margin-top: var(--tracker-h, 112px); }
+  /* 轉折和廣告對照比矮螢幕長，中間多一個停點 */
+  .turn .shot, .twist .punch { scroll-snap-align: start; scroll-margin-top: calc(var(--tracker-h, 112px) + 18px); }
   body {
     margin: 0; background: var(--bg); color: var(--fg);
     font-family: "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -81,21 +89,22 @@
   }
   .hook .wrap { position: relative; z-index: 1; display: flex; flex-direction: column; width: 100%; }
   .tagline { align-self: flex-start; font-size: 12px; color: var(--warm); border: 1px solid rgba(var(--warm-rgb),.4); border-radius: 999px; padding: 3px 12px; }
-  .hook h1 { margin-top: 12px; font-weight: 900; font-size: 28px; line-height: 1.3; }
+  .hook .grid2 { margin-block: auto; }
+  .hook h1 { margin-top: 12px; font-weight: 900; font-size: clamp(28px, 4.2svh, 44px); line-height: 1.3; }
   .hook h1 .l { display: block; }
   .hook h1 .big {
-    display: block; font-family: var(--num); font-weight: 900; font-size: 96px; line-height: .95; letter-spacing: -.06em; margin: 4px 0 2px -4px;
+    display: block; font-family: var(--num); font-weight: 900; font-size: clamp(96px, 14.4svh, 170px); line-height: .95; letter-spacing: -.06em; margin: 4px 0 2px -4px;
     background: linear-gradient(180deg, var(--hi) 10%, var(--warm) 55%, var(--deep)); -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 10px 40px rgba(var(--glow-rgb),.45));
   }
-  .hook h1 .q { display: block; font-size: 34px; }
-  .field-dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; margin: 18px 0 8px; max-width: 420px; }
+  .hook h1 .q { display: block; font-size: clamp(34px, 5.1svh, 52px); }
+  .field-dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; margin: clamp(18px, 8svh - 36px, 44px) 0 8px; max-width: 560px; }
   .dot { aspect-ratio: 1; border-radius: 50%; background: var(--warm); box-shadow: 0 0 6px rgba(var(--glow-rgb),.55); transition: background-color .5s ease, transform .5s cubic-bezier(.4,0,.6,1), opacity .5s ease, box-shadow .5s ease; }
   .dot.lost { background: var(--lost); transform: scale(.62); box-shadow: none; }
   .dot.her { outline: 2px solid #fff; outline-offset: 2px; }
   .dot.her.lost { outline-color: rgba(255,255,255,.45); }
   .dot.win { background: var(--hi); box-shadow: 0 0 0 2px rgba(var(--warm-rgb),.25), 0 0 16px 3px rgba(var(--glow-rgb),.95); }
-  .hook .sub { color: var(--sub); font-size: 15px; max-width: 30em; }
+  .hook .sub { color: var(--sub); font-size: clamp(15px, 2.2svh, 18px); max-width: 30em; margin-top: clamp(0px, 4svh - 27px, 12px); }
   .cue { margin-top: auto; padding-top: 14px; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
   .cue i { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #fff; display: grid; place-items: center; font-style: normal; animation: bob 1.6s ease-in-out infinite; }
   @keyframes bob { 50% { transform: translateY(6px); } }
@@ -113,7 +122,12 @@
   .stations span.on { background: var(--red); }
   .stations span.done { background: var(--warm); }
   .tracker .dots { display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px; }
-  .stop { position: relative; min-height: 90svh; padding: 46px 22px 40px; display: flex; flex-direction: column; overflow: hidden; }
+  .stop + .stop { border-top: 1px solid var(--line); }
+  .stop { position: relative; overflow: clip; }
+  /* 每站拆成小段，每段短於一屏，捲動時一段一段停 */
+  .pane { position: relative; padding: 30px 22px 26px; display: flex; flex-direction: column; }
+  .pane.a { padding-top: 40px; }
+  .pane > .scene:first-child, .pane > .fix:first-child { margin-top: 0; }
   .stop .ghost { /* 背景的超大鏤空數字 */
     position: absolute; right: -8px; top: 18px; font-family: var(--num); font-weight: 900; font-size: 170px; line-height: 1; letter-spacing: -.06em;
     color: transparent; -webkit-text-stroke: 1.5px rgba(255,122,89,.26); pointer-events: none; user-select: none;
@@ -124,7 +138,7 @@
   .stop .say { color: var(--sub); font-size: 15px; margin-top: 16px; }
   .fix { margin-top: 16px; padding: 13px 15px; border-radius: 14px; background: linear-gradient(135deg, rgba(0,107,255,.22), rgba(0,107,255,.06)); border: 1px solid rgba(0,107,255,.45); font-size: 15px; }
   .fix .k { display: block; font-size: 12px; font-weight: 700; color: var(--sky); margin-bottom: 2px; }
-  .next { margin-top: auto; padding-top: 30px; font-weight: 900; font-size: 19px; }
+  .next { margin-top: auto; padding-top: 22px; font-weight: 900; font-size: 19px; }
   .next::after { content: " ↓"; color: var(--warm); }
 
   /* 照片：心聲疊在照片下緣 */
@@ -140,7 +154,7 @@
   .her-card .lamp { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--warm); box-shadow: 0 0 18px 4px rgba(var(--glow-rgb),.8); outline: 2px solid #fff; outline-offset: 2px; }
   .her-card.off .lamp { background: var(--lost); box-shadow: none; outline-color: rgba(255,255,255,.4); }
   .her-card b { display: block; font-size: 12px; color: var(--warm); font-weight: 700; }
-  .hook .her-card { margin-top: 10px; max-width: 420px; padding: 8px 12px 8px 14px; font-size: 13px; }
+  .hook .her-card { margin-top: clamp(10px, 6svh - 30px, 26px); max-width: 560px; padding: 8px 12px 8px 14px; font-size: 13px; }
   .hook .her-card .lamp { width: 22px; height: 22px; }
   .hook .her-card b small { font-weight: 400; color: var(--mute); margin-left: 6px; }
   /* 轉折：他們不是不想要 */
@@ -342,6 +356,7 @@
     .hook h1 { font-size: 46px; }
     .hook h1 .big { font-size: 240px; }
     .hook h1 .q { font-size: 56px; }
+    .hook .her-card { max-width: 420px; margin-top: 10px; }
     .hook .grid2 { display: grid; grid-template-columns: 1.1fr .9fr; gap: 50px; align-items: center; }
     .field-dots { grid-template-columns: repeat(12, 1fr); gap: 9px; max-width: none; margin: 0; }
     .hook .sub { font-size: 17px; margin-top: 18px; }
@@ -352,7 +367,12 @@
     .tracker .lbl { font-size: 18px; margin-left: 12px; }
     .tracker .dots { grid-template-columns: repeat(12, 1fr); gap: 8px; }
     .stations span { width: 44px; height: 6px; }
-    .stop { min-height: 100svh; justify-content: center; padding: 60px 0; overflow: visible; }
+    .pane, .funnel, .turn, .twist { scroll-margin-top: 0; }
+    .turn .shot, .twist .punch { scroll-snap-align: none; }
+    .stop { overflow: visible; }
+    .pane { padding: 0 0 14svh; scroll-margin-top: 14svh; }
+    .pane.a { min-height: 100svh; justify-content: center; padding: 60px 0; scroll-margin-top: 0; }
+    .pane.a .shot img { max-height: 54svh; }
     .stop .ghost { font-size: 260px; right: 0; top: 8%; }
     .stop h2 { font-size: 42px; }
     .stop .next { margin-top: 40px; }
@@ -424,67 +444,87 @@
 
     <div class="stops">
       <article class="stop" data-stage="1">
-        <span class="ghost" aria-hidden="true">−42</span>
-        <span class="step">120 → 78</span>
-        <h2><b>42</b> 個人，一開始就不是你的客人</h2>
-        <figure class="shot rv"><img data-img="owner" src="img/reno/owner.jpg" width="1400" height="933" loading="lazy" alt="深夜的辦公室裡，一個人在檯燈下低頭回手機訊息"><span class="tagx">情境示意圖</span><figcaption><p class="voice">「回了一整天訊息，沒有一個是認真的。」</p></figcaption></figure>
-        <div class="scene rv" aria-hidden="true">
-          <div class="cap"><span>今天的新名單</span><span>示意</span></div>
-          <div class="lead x"><i class="av"></i><div class="t"><span data-t="l1">想了解一下價格</span><small>剛剛</small></div><span class="chip bad">預算不合</span></div>
-          <div class="lead x"><i class="av"></i><div class="t"><span data-t="l2">請問有服務到我們這區嗎</span><small>12 分鐘前</small></div><span class="chip bad">地區不對</span></div>
-          <div class="lead x"><i class="av"></i><div class="t"><span>先問問看而已</span><small>1 小時前</small></div><span class="chip bad">只是問問</span></div>
-          <div class="lead"><i class="av" style="background:var(--blue)"></i><div class="t"><span data-t="l4">老屋想整個翻新</span><small>2 小時前</small></div><span class="chip ok">對的人</span></div>
+        <div class="pane a">
+          <span class="ghost" aria-hidden="true">−42</span>
+          <span class="step">120 → 78</span>
+          <h2><b>42</b> 個人，一開始就不是你的客人</h2>
+          <figure class="shot rv"><img data-img="owner" src="img/reno/owner.jpg" width="1400" height="933" loading="lazy" alt="深夜的辦公室裡，一個人在檯燈下低頭回手機訊息"><span class="tagx">情境示意圖</span><figcaption><p class="voice">「回了一整天訊息，沒有一個是認真的。」</p></figcaption></figure>
+          <p class="say">預算不合、地區不對、只是隨便問問。廣告把他們帶進來，你花時間回覆，最後什麼都沒有。</p>
         </div>
-        <p class="say">預算不合、地區不對、只是隨便問問。廣告把他們帶進來，你花時間回覆，最後什麼都沒有。</p>
-        <div class="her-card"><i class="lamp"></i><div><b data-t="her1b">她還在</b><span data-t="her1">她是認真的。她傳了老公寓的照片，問你能不能做。</span></div></div>
-        <div class="fix rv"><span class="k">Groma 怎麼處理</span>調整受眾和廣告內容，在名單進來的地方加上篩選題，把不對的人擋在前面。</div>
-        <p class="next">剩下 78 個是對的人。可是……</p>
+        <div class="pane">
+          <div class="scene rv" aria-hidden="true">
+            <div class="cap"><span>今天的新名單</span><span>示意</span></div>
+            <div class="lead x"><i class="av"></i><div class="t"><span data-t="l1">想了解一下價格</span><small>剛剛</small></div><span class="chip bad">預算不合</span></div>
+            <div class="lead x"><i class="av"></i><div class="t"><span data-t="l2">請問有服務到我們這區嗎</span><small>12 分鐘前</small></div><span class="chip bad">地區不對</span></div>
+            <div class="lead x"><i class="av"></i><div class="t"><span>先問問看而已</span><small>1 小時前</small></div><span class="chip bad">只是問問</span></div>
+            <div class="lead"><i class="av" style="background:var(--blue)"></i><div class="t"><span data-t="l4">老屋想整個翻新</span><small>2 小時前</small></div><span class="chip ok">對的人</span></div>
+          </div>
+          <div class="her-card"><i class="lamp"></i><div><b data-t="her1b">她還在</b><span data-t="her1">她是認真的。她傳了老公寓的照片，問你能不能做。</span></div></div>
+        </div>
+        <div class="pane">
+          <div class="fix rv"><span class="k">Groma 怎麼處理</span>調整受眾和廣告內容，在名單進來的地方加上篩選題，把不對的人擋在前面。</div>
+          <p class="next">剩下 78 個是對的人。可是……</p>
+        </div>
       </article>
 
       <article class="stop" data-stage="2">
-        <span class="ghost" aria-hidden="true">−42</span>
-        <span class="step">78 → 36</span>
-        <h2><b>42</b> 個人，問完就沒有下文</h2>
-        <figure class="shot rv"><img data-img="her" src="img/reno/her.jpg" width="1400" height="933" loading="lazy" alt="老公寓的客廳裡，一位女子坐在沙發上低頭看手機"><span class="tagx">情境示意圖</span><figcaption><p class="voice" data-t="v2">「是不是我報太貴了？」</p></figcaption></figure>
-        <div class="scene rv" style="transform:rotate(1deg)" aria-hidden="true">
-          <div class="cap"><span data-t="chatCap">你和她的對話</span><span>示意</span></div>
-          <div class="msg them" data-t="m1">我們家是 35 年的老公寓，想整個翻新，大概要多少？</div>
-          <div class="msg me" data-t="m2">您好！依坪數和屋況，這是初步報價，方便的話可以約時間到府看看。</div>
-          <div class="read">已讀</div>
-          <div class="gap">— 3 天過去了 —</div>
-          <div class="typing"><i></i><i></i><i></i></div>
+        <div class="pane a">
+          <span class="ghost" aria-hidden="true">−42</span>
+          <span class="step">78 → 36</span>
+          <h2><b>42</b> 個人，問完就沒有下文</h2>
+          <figure class="shot rv"><img data-img="her" src="img/reno/her.jpg" width="1400" height="933" loading="lazy" alt="老公寓的客廳裡，一位女子坐在沙發上低頭看手機"><span class="tagx">情境示意圖</span><figcaption><p class="voice" data-t="v2">「是不是我報太貴了？」</p></figcaption></figure>
         </div>
-        <p class="say" data-t="say2">你不知道的是：她沒有嫌貴。她拿著報價去跟家人商量，然後日子一忙，就忘了回。</p>
-        <div class="her-card off"><i class="lamp"></i><div><b data-t="her2b">她的燈，在這裡熄了</b><span data-t="her2">那三天，沒有人再問她一次。</span></div></div>
-        <div class="fix rv"><span class="k">Groma 怎麼處理</span>檢查名單品質、回覆速度和溝通內容。名單進來後越快聯絡，成交機會越高。</div>
-        <p class="next">36 個人約好了時間。</p>
+        <div class="pane">
+          <div class="scene rv" style="transform:rotate(1deg)" aria-hidden="true">
+            <div class="cap"><span data-t="chatCap">你和她的對話</span><span>示意</span></div>
+            <div class="msg them" data-t="m1">我們家是 35 年的老公寓，想整個翻新，大概要多少？</div>
+            <div class="msg me" data-t="m2">您好！依坪數和屋況，這是初步報價，方便的話可以約時間到府看看。</div>
+            <div class="read">已讀</div>
+            <div class="gap">— 3 天過去了 —</div>
+            <div class="typing"><i></i><i></i><i></i></div>
+          </div>
+          <p class="say" data-t="say2">你不知道的是：她沒有嫌貴。她拿著報價去跟家人商量，然後日子一忙，就忘了回。</p>
+          <div class="her-card off"><i class="lamp"></i><div><b data-t="her2b">她的燈，在這裡熄了</b><span data-t="her2">那三天，沒有人再問她一次。</span></div></div>
+        </div>
+        <div class="pane">
+          <div class="fix rv"><span class="k">Groma 怎麼處理</span>檢查名單品質、回覆速度和溝通內容。名單進來後越快聯絡，成交機會越高。</div>
+          <p class="next">36 個人約好了時間。</p>
+        </div>
       </article>
 
       <article class="stop" data-stage="3">
-        <span class="ghost" aria-hidden="true">−8</span>
-        <span class="step">36 → 28</span>
-        <h2><b>8</b> 個人，約了卻沒有出現</h2>
-        <figure class="shot rv"><img data-img="noshow" src="img/reno/noshow.jpg" width="1400" height="933" loading="lazy" alt="老公寓的樓梯間，一個人拿著資料站在關著的鐵門前等待"><span class="tagx">情境示意圖</span><figcaption><p class="voice" data-t="v3">「人都排好了，他沒有來。」</p></figcaption></figure>
-        <div class="scene rv" aria-hidden="true">
-          <div class="cap"><span>今天的預約</span><span>示意</span></div>
-          <div class="appt">
-            <div class="date"><small>週六</small><b>14:00</b></div>
-            <div class="info"><span data-t="appt">到府丈量</span><small>撥出 2 通電話，沒有接</small><span class="chip bad" style="margin-top:6px">未到</span></div>
-          </div>
+        <div class="pane a">
+          <span class="ghost" aria-hidden="true">−8</span>
+          <span class="step">36 → 28</span>
+          <h2><b>8</b> 個人，約了卻沒有出現</h2>
+          <figure class="shot rv"><img data-img="noshow" src="img/reno/noshow.jpg" width="1400" height="933" loading="lazy" alt="老公寓的樓梯間，一個人拿著資料站在關著的鐵門前等待"><span class="tagx">情境示意圖</span><figcaption><p class="voice" data-t="v3">「人都排好了，他沒有來。」</p></figcaption></figure>
+          <p class="say">時間和人力都排好了，客人臨時取消，或是當天直接沒來。</p>
         </div>
-        <p class="say">時間和人力都排好了，客人臨時取消，或是當天直接沒來。</p>
-        <div class="fix rv"><span class="k">Groma 怎麼處理</span>檢查提醒流程和取消的原因。</div>
-        <p class="next">28 個人，你真的見到面了。</p>
+        <div class="pane">
+          <div class="scene rv" aria-hidden="true">
+            <div class="cap"><span>今天的預約</span><span>示意</span></div>
+            <div class="appt">
+              <div class="date"><small>週六</small><b>14:00</b></div>
+              <div class="info"><span data-t="appt">到府丈量</span><small>撥出 2 通電話，沒有接</small><span class="chip bad" style="margin-top:6px">未到</span></div>
+            </div>
+          </div>
+          <div class="fix rv"><span class="k">Groma 怎麼處理</span>檢查提醒流程和取消的原因。</div>
+          <p class="next">28 個人，你真的見到面了。</p>
+        </div>
       </article>
 
       <article class="stop" data-stage="4">
-        <span class="ghost" aria-hidden="true">−16</span>
-        <span class="step">28 → 12</span>
-        <h2><b>16</b> <span data-t="h4">個人，談完了，沒有簽</span></h2>
-        <figure class="shot rv"><img data-img="quote" src="img/reno/quote.jpg" width="1400" height="933" loading="lazy" alt="桌上一張沒簽的報價單、一支筆，和一杯沒動過的茶"><span class="tagx">情境示意圖</span><figcaption><p class="voice" data-t="v4">「都談到這裡了，到底差在哪？」</p></figcaption></figure>
-        <p class="say" data-t="say4">都到現場丈量了，最後還是沒成交。</p>
-        <div class="fix rv"><span class="k">Groma 怎麼處理</span>一起檢視需求、方案和價格是不是對得上。</div>
-        <p class="next">最後亮著的，剩下 12 盞。</p>
+        <div class="pane a">
+          <span class="ghost" aria-hidden="true">−16</span>
+          <span class="step">28 → 12</span>
+          <h2><b>16</b> <span data-t="h4">個人，談完了，沒有簽</span></h2>
+          <figure class="shot rv"><img data-img="quote" src="img/reno/quote.jpg" width="1400" height="933" loading="lazy" alt="桌上一張沒簽的報價單、一支筆，和一杯沒動過的茶"><span class="tagx">情境示意圖</span><figcaption><p class="voice" data-t="v4">「都談到這裡了，到底差在哪？」</p></figcaption></figure>
+          <p class="say" data-t="say4">都到現場丈量了，最後還是沒成交。</p>
+        </div>
+        <div class="pane">
+          <div class="fix rv"><span class="k">Groma 怎麼處理</span>一起檢視需求、方案和價格是不是對得上。</div>
+          <p class="next">最後亮著的，剩下 12 盞。</p>
+        </div>
       </article>
     </div>
   </div>
@@ -782,6 +822,12 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
+/** 量手機固定列的高度，給捲動吸附讓位用。 */
+function syncTrackerHeight() {
+  document.documentElement.style.setProperty('--tracker-h', (desktop.matches ? 0 : tracker.offsetHeight) + 'px');
+}
+addEventListener('resize', syncTrackerHeight);
+syncTrackerHeight();
 updateTracker();
 updateSticky();
 
