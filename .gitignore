@@ -2,3 +2,5 @@
 wireframe.html
 visual.html
 .DS_Store
+# 生圖的原始 PNG，頁面用的是 img/ 下的 JPEG
+img/src/
